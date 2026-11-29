@@ -1,6 +1,6 @@
 const CONFIG = {
   graduateName: "Quang Minh",
-  ceremonyAt: "2026-11-26T08:00:00+07:00",
+  ceremonyAt: "2026-12-06T08:00:00+07:00",
   fallbackGuest: "bạn",
 };
 
@@ -10,7 +10,7 @@ function calendarDays(year, month) {
   return [...Array(firstWeekday).fill(null), ...Array.from({ length: daysInMonth }, (_, index) => index + 1)];
 }
 
-console.assert(calendarDays(2026, 10).length === 36 && calendarDays(2026, 10)[6] === 1, "Calendar layout failed");
+console.assert(calendarDays(2026, 11).length === 32 && calendarDays(2026, 11)[6] === 6, "Calendar layout failed");
 
 function vietnamToday() {
   const parts = new Intl.DateTimeFormat("en-CA", {

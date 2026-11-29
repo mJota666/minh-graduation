@@ -68,9 +68,10 @@ h2 { margin: 0; font-size: clamp(3rem, 6vw, 6.5rem); line-height: .95; letter-sp
 .calendar-day { width: 1.52rem; height: 1.52rem; justify-self: center; }
 .calendar-weekday { aspect-ratio: auto; color: rgba(7,26,47,.46); font-size: .65rem; font-weight: 600; }
 .calendar-day.today, .calendar-day.event-day { position: relative; font-family: "Caveat", cursive; font-size: 1rem; font-weight: 700; z-index: 1; }
-.calendar-day.event-day { color: var(--orange); }
+.calendar-day.event-day { color: var(--orange); margin-bottom: 2.25rem; }
 .calendar-day.today::before, .calendar-day.event-day::before { content: ""; position: absolute; inset: -2px -4px; border: 2px solid var(--orange); border-radius: 48% 55% 45% 52%; transform: rotate(-9deg); }
 .calendar-day.event-day::after { content: "graduation day"; position: absolute; left: 50%; top: 1.85rem; width: max-content; padding-top: 1rem; color: var(--orange); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 18'%3E%3Cpath d='M19 16C18 10 17 6 15 2m0 0-4 6m4-6 5 5' fill='none' stroke='%231689bd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center top / 1.5rem .9rem no-repeat; font-family: "Caveat", cursive; font-size: .9rem; font-weight: 700; transform: translateX(-50%); }
+.calendar-day.event-day:nth-child(7n)::after { left: auto; right: 0; background-position: right top; transform: none; }
 .journey { display: grid; grid-template-columns: minmax(240px, .6fr) minmax(0, 1.4fr); min-height: 760px; background: var(--forest); color: white; }
 .journey.ride-mode { grid-template-columns: 1fr; min-height: 560px; }
 .journey-copy { padding: clamp(3rem, 6vw, 6rem); display: flex; flex-direction: column; justify-content: center; }
@@ -143,6 +144,7 @@ h2 { margin: 0; font-size: clamp(3rem, 6vw, 6.5rem); line-height: .95; letter-sp
   .appointment { margin: .62rem 0 .6rem; }
   .calendar-day { width: 1.46rem; height: 1.46rem; }
   .calendar-day.event-day::after { top: 1.7rem; padding-top: .85rem; background-size: 1rem .72rem; font-size: .78rem; }
+  .calendar-day.event-day:nth-child(7n)::after { background-position: right .23rem top; }
   .card-countdown { margin-top: .75rem; padding: .7rem .45rem; }
   .card-countdown strong { font-size: 1.05rem; }
   .journey-copy { padding: 3.5rem 1.2rem 2.5rem; }
