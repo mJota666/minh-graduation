@@ -11,7 +11,7 @@ const COLORS = {
   building: 0xac7448,
   roof: 0xd9b286,
   hcmus: "#087c89",
-  lhp: "#255bcb",
+  nowzone: "#255bcb",
 };
 
 export function createCampusMap(container) {
@@ -51,27 +51,31 @@ export function createCampusMap(container) {
     slab(width, depth, x, z, COLORS.building, height);
     const roof = slab(width + .08, depth + .08, x, z, COLORS.roof, .1);
     roof.position.y = height + .05;
-    const compact = label.length > 7 ? .78 : 1;
-    const labelSize = THREE.MathUtils.clamp(Math.min(width, depth) * .43, .54, .96) * compact;
+    const labelSize = label.length > 7
+      ? Math.min(width / 5.1, 1.65)
+      : THREE.MathUtils.clamp(Math.min(width, depth) * .43, .54, .96);
     addLabel(label, x, z, height + .16, { size: labelSize });
   }
 
   function labelTexture(text, color, background) {
+    const lines = text.split("\n");
     const canvas = document.createElement("canvas");
     canvas.width = 768;
-    canvas.height = 160;
+    canvas.height = 160 * lines.length;
     const context = canvas.getContext("2d");
     context.clearRect(0, 0, canvas.width, canvas.height);
     if (background) {
       context.fillStyle = background;
-      context.fillRect(20, 18, 728, 124);
+      context.fillRect(20, 18, 728, canvas.height - 36);
     }
     context.fillStyle = color;
-    const fontSize = text.length > 18 ? 50 : text.length > 10 ? 64 : 94;
-    context.font = `600 ${fontSize}px 'Be Vietnam Pro', sans-serif`;
     context.textAlign = "center";
     context.textBaseline = "middle";
-    context.fillText(text, 384, 82, 700);
+    lines.forEach((line, index) => {
+      const fontSize = line.length > 18 ? 64 : 94;
+      context.font = `600 ${fontSize}px 'Be Vietnam Pro', sans-serif`;
+      context.fillText(line, 384, 82 + index * 160, 700);
+    });
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.minFilter = THREE.LinearFilter;
@@ -79,13 +83,14 @@ export function createCampusMap(container) {
   }
 
   function addLabel(text, x, z, y = .4, { size = 1.4, color = "#071a2f", background = null } = {}) {
+    const texture = labelTexture(text, color, background);
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: labelTexture(text, color, background),
+      map: texture,
       transparent: true,
       depthTest: false,
     }));
     sprite.position.set(x, y, z);
-    sprite.scale.set(size * 5.1, size * 1.15, 1);
+    sprite.scale.set(size * 5.1, size * 1.15 * texture.image.height / 160, 1);
     sprite.renderOrder = 10;
     root.add(sprite);
     return sprite;
@@ -106,8 +111,8 @@ export function createCampusMap(container) {
   roadLabel.position.set(8.6, .17, 3.8);
   root.add(roadLabel);
 
-  building("LHP · 235", -1.8, -19.6, 9.2, 3.5, 2.15);
-  building("NXB · 231", -1.8, -15.1, 9.2, 1.7, 1.1);
+  building("Lê Hồng Phong · 235", -1.8, -19.6, 9.2, 3.5, 2.15);
+  building("Nhà xuất bản Giáo dục · 231", -1.8, -15.1, 9.2, 1.7, 1.1);
 
   // Trace the supplied plan in image coordinates. Rotate once so NVC is on the right.
   const planScale = .04;
@@ -124,10 +129,9 @@ export function createCampusMap(container) {
 
   const [schoolX, schoolZ, schoolWidth, schoolDepth] = planRect(0, 28, 28, 544);
   slab(schoolWidth, schoolDepth, schoolX, schoolZ, COLORS.middle, .15);
-  addLabel("ĐH SƯ PHẠM", planX(294), schoolZ, .22, { size: .85 });
 
   [
-    ["GD2", 48, 15, 105, 83, 1.05],
+    ["Giảng\nđường 2", 48, 15, 105, 83, 1.05],
     ["H", 61, 118, 105, 170, .85],
     ["F", 108, 101, 427, 152, 1.5],
     ["CĂN TIN", 73, 180, 103, 336, .9],
@@ -136,9 +140,9 @@ export function createCampusMap(container) {
     ["A", 318, 152, 352, 336, 1.45],
     ["E", 399, 152, 433, 336, 1.45],
     ["I", 128, 345, 228, 503, 2.05],
-    ["GD1", 328, 381, 387, 438, 1.55],
-    ["VP TT", 337, 438, 388, 495, .95],
-    ["TT TIN", 418, 487, 466, 544, 1],
+    ["Giảng\nđường 1", 328, 381, 387, 438, 1.55],
+    ["Văn phòng\nthông tin", 337, 438, 388, 495, .95],
+    ["Trung tâm\ntin học", 418, 487, 466, 544, 1],
   ].forEach(([label, left, top, right, bottom, height]) => {
     building(label, ...planRect(left, top, right, bottom), height);
   });
@@ -214,16 +218,53 @@ export function createCampusMap(container) {
     marker.position.set(x, .28, z);
     root.add(marker);
     addLabel("P", x, z, .75, { size: .72, color: "#ffffff" });
-    if (label) addLabel(label, labelX, labelZ, .55, { size: label.includes("LHP") ? .78 : .58, background: "rgba(248,252,255,.9)" });
+    if (label) addLabel(label, labelX, labelZ, .55, { size: .68, background: "rgba(248,252,255,.9)" });
   }
 
   slab(1.45, 1.1, 6.05, parkingGateZ, COLORS.paving, .16);
   parkingMarker("BÃI XE", 6.05, parkingGateZ, 4.25, parkingGateZ);
 
-  const lhpGateZ = -18.6;
-  const ramp = slab(2.15, 1.9, 5.05, lhpGateZ, 0x536b78, .18);
-  ramp.rotation.z = -.09;
-  parkingMarker("CỔNG HẦM LHP", 5.05, lhpGateZ, 3.25, -17.5);
+  const schoolSide = 6.35;
+  const mallSide = 11.1;
+  const bridgeZ = -19.15;
+  const bridgeRise = 2.2;
+  const bridgeWidth = 1.2;
+  const stairsTopZ = bridgeZ - bridgeWidth / 2;
+  const stairsFootZ = stairsTopZ - 2.2;
+  const schoolWalkX = 5.48;
+  const schoolTurnZ = bridgeZ + bridgeWidth / 2 + .35;
+  // From Nguyễn Văn Cừ, the left end of the Nowzone frontage is toward -z.
+  const parkingZ = -23.35;
+  const mallParkingX = 13.9;
+  slab(1.6, 10.6, mallSide, -19.15, COLORS.sidewalk, .13);
+  slab(.9, schoolTurnZ - stairsFootZ + .8, 5.45, (schoolTurnZ + stairsFootZ) / 2 - .1, COLORS.sidewalk, .13);
+  building("NOWZONE", 14.3, -19.25, 4.7, 5.6, 2.7);
+  slab(4.3, 1.45, 13.15, parkingZ, COLORS.sidewalk, .16);
+  const ramp = slab(2.6, 1.35, mallParkingX, parkingZ, 0x536b78, .12);
+  ramp.position.y = .41;
+  ramp.rotation.z = -.18;
+  parkingMarker("XUỐNG HẦM", mallParkingX, parkingZ, mallParkingX + .8, parkingZ + .9);
+  slab(.22, 1.05, 12.06, -21.15, 0xb92027, .95);
+  addLabel("HAIDILAO", 13.35, -21.15, 1.18, { size: .78, color: "#ffffff", background: "#b92027" });
+
+  const bridgeCenterX = (schoolSide + mallSide) / 2;
+  const bridgeSpan = mallSide - schoolSide + bridgeWidth;
+  const bridgeDeck = slab(bridgeSpan, bridgeWidth, bridgeCenterX, bridgeZ, 0x899aa8, .24);
+  bridgeDeck.position.y = bridgeRise;
+  for (const edge of [-1, 1]) {
+    const railSpan = edge < 0 ? bridgeSpan - 2 * bridgeWidth : bridgeSpan;
+    const rail = slab(railSpan, .09, bridgeCenterX, bridgeZ + edge * (bridgeWidth / 2 - .07), 0x607584, .38);
+    rail.position.y = bridgeRise + .28;
+  }
+  for (const x of [schoolSide, mallSide]) {
+    slab(.22, .3, x, bridgeZ, 0x607584, bridgeRise);
+    const tread = (stairsTopZ - stairsFootZ) / 9;
+    for (let step = 0; step < 9; step++) {
+      const z = stairsFootZ + (step + .5) * tread;
+      slab(bridgeWidth, tread, x, z, step % 2 ? 0x97a7b3 : 0xa9b6bf, .13 + (step + .5) * bridgeRise / 9);
+    }
+  }
+  addLabel("CẦU ĐI BỘ", bridgeCenterX, bridgeZ - 1.05, bridgeRise + .2, { size: .83, background: "#f6efe0" });
 
   function routeLine(points, color, dashed = false) {
     const xs = points.map(([x]) => x);
@@ -265,15 +306,37 @@ export function createCampusMap(container) {
     return line;
   }
 
+  function bridgeWalkLine(segments, color) {
+    const line = new THREE.Group();
+    const dashGeometry = new THREE.BoxGeometry(1, .05, .21);
+    const material = new THREE.MeshBasicMaterial({ color });
+    const axis = new THREE.Vector3(1, 0, 0);
+    for (const segment of segments) {
+      const length = segment.getLength();
+      const direction = segment.getTangent(0);
+      for (let start = 0; start < length; start += .82) {
+        const end = Math.min(start + .5, length);
+        const dash = new THREE.Mesh(dashGeometry, material);
+        dash.scale.x = end - start;
+        dash.position.copy(segment.getPoint((start + end) / (2 * length)));
+        dash.position.y -= .66;
+        dash.quaternion.setFromUnitVectors(axis, direction);
+        line.add(dash);
+      }
+    }
+    return line;
+  }
+
   function makeRoute(entry, walk, color) {
     const group = new THREE.Group();
-    group.add(routeLine(entry, color), routeLine(walk, color, true));
-    root.add(group);
     const path = new THREE.CurvePath();
-    const waypoints = walk.map(([x, z]) => new THREE.Vector3(x, .95, z));
+    const waypoints = walk.map(([x, z, rise = 0]) => new THREE.Vector3(x, .95 + rise, z));
     waypoints.slice(1).forEach((point, index) => {
       path.add(new THREE.LineCurve3(waypoints[index], point));
     });
+    if (entry) group.add(routeLine(entry, color), routeLine(walk, color, true));
+    else group.add(bridgeWalkLine(path.curves, color));
+    root.add(group);
     return { group, path, duration: path.getLength() / 2.65 };
   }
 
@@ -284,10 +347,17 @@ export function createCampusMap(container) {
       [[5.58, parkingGateZ], [5, parkingGateZ], [5, mainGateZ], ...arrival],
       COLORS.hcmus,
     ),
-    lhp: makeRoute(
-      [[9.8, lhpGateZ], [5.05, lhpGateZ]],
-      [[5.5, lhpGateZ], [6.53, lhpGateZ], [6.53, mainGateZ], ...arrival],
-      COLORS.lhp,
+    nowzone: makeRoute(
+      null,
+      [
+        [mallParkingX, parkingZ], [mallSide, parkingZ], [mallSide, stairsFootZ],
+        [mallSide, stairsTopZ, bridgeRise], [mallSide, bridgeZ, bridgeRise],
+        [schoolSide, bridgeZ, bridgeRise], [schoolSide, stairsTopZ, bridgeRise],
+        [schoolSide, stairsFootZ], [schoolSide, stairsFootZ - .3],
+        [schoolWalkX, stairsFootZ - .3], [schoolWalkX, schoolTurnZ],
+        [schoolSide, schoolTurnZ], [schoolSide, mainGateZ], ...arrival,
+      ],
+      COLORS.nowzone,
     ),
   };
 
@@ -356,10 +426,10 @@ export function createCampusMap(container) {
     const width = Math.max(1, container.clientWidth);
     const height = Math.max(1, container.clientHeight);
     const aspect = width / height;
-    const overview = activeRoute === "lhp";
-    const centerX = -2.5;
-    const centerZ = overview ? -6.4 : .9;
-    const halfHeight = Math.max(overview ? 17.5 : 10, 13.6 / aspect);
+    const overview = activeRoute === "nowzone";
+    const centerX = overview ? 1.2 : -2.5;
+    const centerZ = overview ? -6.55 : .9;
+    const halfHeight = Math.max(overview ? 18.4 : 10, (overview ? 17.6 : 13.6) / aspect);
     camera.left = -halfHeight * aspect;
     camera.right = halfHeight * aspect;
     camera.top = halfHeight;

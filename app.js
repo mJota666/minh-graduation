@@ -66,6 +66,15 @@ renderEventCalendar();
 setInterval(renderEventCalendar, 60000);
 
 const params = new URLSearchParams(window.location.search);
+const version = params.get("v")?.replace(/^v/, "");
+const meetingHour = { "1": "12:00", "2": "11:00", __proto__: null }[version];
+if (meetingHour) {
+  document.querySelectorAll("[data-default-meeting]").forEach((node) => { node.hidden = true; });
+  const meeting = document.querySelector("#meeting-variant");
+  meeting.textContent = meetingHour;
+  meeting.hidden = false;
+}
+
 const rawGuest = params.get("guest") || params.get("name") || params.get("to");
 const guest = rawGuest?.trim().slice(0, 80) || CONFIG.fallbackGuest;
 
@@ -102,7 +111,7 @@ let campusMapPromise;
 function showCampusMap(route) {
   const container = document.querySelector("#campus-map");
   if (!campusMapPromise) {
-    campusMapPromise = import("./campus-map.js?v=20261124.1")
+    campusMapPromise = import("./campus-map.js?v=20261203.2")
       .then(({ createCampusMap }) => {
         campusMap = createCampusMap(container);
         return campusMap;
@@ -126,6 +135,10 @@ function selectRoute(route) {
     tab.setAttribute("aria-selected", String(selected));
   });
   document.querySelector("#ride-destination").hidden = !rideMode;
+  document.querySelector("#nowzone-directions").hidden = route !== "nowzone";
+  document.querySelector("#campus-map").setAttribute("aria-describedby", route === "nowzone" ? "nowzone-directions map-description" : "map-description");
+  const mapLink = document.querySelector(".map-link");
+  mapLink.href = route === "nowzone" ? "https://www.google.com/maps/search/?api=1&query=Nowzone+Fashion+Mall+Nguyen+Van+Cu" : document.querySelector(".inside-venue").href;
   document.querySelector(".map-shell").hidden = rideMode;
   document.querySelector("#journey").classList.toggle("ride-mode", rideMode);
   if (!rideMode) requestAnimationFrame(() => showCampusMap(route));
@@ -159,6 +172,7 @@ function generateLinks() {
   const names = document.querySelector("#guest-list").value.split(/\r?\n/).map((name) => name.trim()).filter(Boolean).slice(0, 100);
   output.replaceChildren(...names.map((name) => {
     const url = new URL(window.location.href); url.search = ""; url.searchParams.set("guest", name);
+    if (meetingHour) url.searchParams.set("v", version);
     const row = document.createElement("a"); row.href = url; row.textContent = `${name}: ${url}`; return row;
   }));
 }

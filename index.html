@@ -11,8 +11,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Caveat:wght@600;700&family=Lora:wght@500;600&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=20261129.1" />
-    <script src="app.js?v=20261129.1" defer></script>
+    <link rel="stylesheet" href="styles.css?v=20261202.2" />
+    <script src="app.js?v=20261203.2" defer></script>
   </head>
   <body>
     <div class="grain" aria-hidden="true"></div>
@@ -37,8 +37,14 @@
                 <a class="inside-venue" href="https://www.google.com/maps/search/?api=1&amp;query=Trường+Đại+học+Khoa+học+Tự+nhiên+227+Nguyễn+Văn+Cừ+Phường+Chợ+Quán+TP.HCM" target="_blank" rel="noreferrer">Trường ĐH Khoa học Tự nhiên, P. Chợ Quán</a>
               </header>
               <div class="appointment">
-                <div><span>Lễ tốt nghiệp</span><strong>08:00–12:00</strong><small id="ceremony-date"></small></div>
-                <div><span>Hẹn gặp lúc</span><strong class="meeting-hour">12:00</strong><small>Hành lang cây xanh · bên trái cổng chính</small></div>
+                <div><span>Lễ tốt nghiệp</span><strong>08:00–11:00</strong><small id="ceremony-date"></small></div>
+                <div>
+                  <span>Hẹn gặp</span>
+                  <div class="meeting-slot" data-default-meeting><strong class="meeting-hour">07:00–08:00</strong><span>Đề xuất</span></div>
+                  <strong data-default-meeting>11:00–12:00</strong>
+                  <strong class="meeting-hour" id="meeting-variant" hidden></strong>
+                  <small>Hành lang cây xanh · bên trái cổng chính</small>
+                </div>
               </div>
               <div class="event-calendar" id="event-calendar" aria-label="Lịch tháng 12 năm 2026"></div>
               <div class="card-countdown" aria-label="Đếm ngược đến lễ tốt nghiệp">
@@ -58,10 +64,11 @@
           <p class="eyebrow">Di chuyển</p>
           <h2 id="journey-title">Chọn cách đến.</h2>
           <div class="route-tabs" role="tablist" aria-label="Chọn cách di chuyển">
-            <button class="route-tab" role="tab" aria-selected="false" data-route="hcmus">HCMUS</button>
-            <button class="route-tab" role="tab" aria-selected="false" data-route="lhp">Lê Hồng Phong</button>
+            <button class="route-tab" role="tab" aria-selected="false" data-route="hcmus">Trường Đại học Khoa học Tự nhiên</button>
+            <button class="route-tab" role="tab" aria-selected="false" data-route="nowzone">Nowzone</button>
             <button class="route-tab recommended active" role="tab" aria-selected="true" data-route="ride"><span>Grab / GreenSM</span><small>Đề xuất</small></button>
           </div>
+          <p class="route-note" id="nowzone-directions" hidden>Bãi xe Lê Hồng Phong đóng cửa ngày 6/12. Từ đường Nguyễn Văn Cừ nhìn vào, lối xuống hầm nằm bên trái Nowzone. Chạy qua biển Haidilao đỏ một đoạn, tìm biển P chỉ xuống hầm: <strong>B1 xe máy, B2 ô tô</strong>. Gửi xe xong, qua cầu đi bộ rồi đi dọc vỉa hè đến cổng chính Trường Đại học Khoa học Tự nhiên.</p>
           <div class="ride-destination" id="ride-destination">
             <div>
               <small>Copy và dán vào ô điểm đến</small>
@@ -82,11 +89,11 @@
               Google Maps
             </a>
           </div>
-          <div class="map-canvas" id="campus-map" role="img" aria-describedby="map-description">
+          <div class="map-canvas" id="campus-map" role="img" aria-label="Bản đồ 3D đường đến điểm hẹn" aria-describedby="map-description">
             <div class="map-loading">Đang dựng bản đồ 3D...</div>
-            <p id="map-description" class="sr-only">Nét liền nối đường Nguyễn Văn Cừ với lối vào bãi xe. Nét đứt chỉ đường đi bộ từ bãi xe qua cổng chính đến hàng cây sát nhà I, bên trái lối đi khi vào trường.</p>
+            <p id="map-description" class="sr-only">Nét đứt chỉ đường đi bộ qua cổng chính đến hàng cây sát nhà I, bên trái lối đi khi vào trường.</p>
           </div>
-          <div class="map-legend" aria-hidden="true"><span><i></i>Lối xe vào</span><span><i class="walk-line"></i>Đi bộ</span><span><b>P</b>Bãi xe</span></div>
+          <div class="map-legend" aria-hidden="true"><span class="vehicle-legend"><i></i>Lối xe vào</span><span><i class="walk-line"></i>Đi bộ</span><span><b>P</b>Bãi xe</span></div>
         </div>
       </section>
 
