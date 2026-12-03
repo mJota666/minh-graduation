@@ -67,7 +67,14 @@ setInterval(renderEventCalendar, 60000);
 
 const params = new URLSearchParams(window.location.search);
 const version = params.get("v")?.replace(/^v/, "");
-const meetingHour = { "1": "12:00", "2": "11:00", __proto__: null }[version];
+const meetingHour = { "1": "12:00", "2": "11:00", "3": "11:00", __proto__: null }[version];
+const graduateName = version === "3" ? "Minh.Nguyen15" : CONFIG.graduateName;
+if (version === "3") {
+  document.querySelectorAll("[data-graduate]").forEach((node) => { node.textContent = graduateName; });
+  document.querySelector(".cover-name").classList.add("cover-name-alias");
+  document.querySelector(".hero").setAttribute("aria-label", `Thiệp mời tốt nghiệp của ${graduateName}`);
+  document.querySelector(".closing-photo img").alt = `${graduateName} tại HCMUS`;
+}
 if (meetingHour) {
   document.querySelectorAll("[data-default-meeting]").forEach((node) => { node.hidden = true; });
   const meeting = document.querySelector("#meeting-variant");
@@ -79,7 +86,7 @@ const rawGuest = params.get("guest") || params.get("name") || params.get("to");
 const guest = rawGuest?.trim().slice(0, 80) || CONFIG.fallbackGuest;
 
 document.querySelectorAll("[data-guest]").forEach((node) => { node.textContent = guest; });
-document.title = rawGuest ? `${guest}, Quang Minh mời bạn đến lễ tốt nghiệp!` : `Thiệp mời tốt nghiệp của ${CONFIG.graduateName}`;
+document.title = rawGuest ? `${guest}, ${graduateName} mời bạn đến lễ tốt nghiệp!` : `Thiệp mời tốt nghiệp của ${graduateName}`;
 
 const card = document.querySelector("#invitation-card");
 function toggleCard() {
