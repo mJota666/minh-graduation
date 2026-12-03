@@ -1,6 +1,6 @@
 const CONFIG = {
   graduateName: "Quang Minh",
-  ceremonyAt: "2026-12-06T08:00:00+07:00",
+  ceremonyAt: "2026-12-06T07:30:00+07:00",
   fallbackGuest: "bạn",
 };
 
