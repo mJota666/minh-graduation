@@ -1,10 +1,12 @@
 # Minh's graduation invitation
 
-A responsive, personalized graduation invitation for November 26, 2026. It is a buildless static site, so it can be hosted on GitHub Pages and easily handle the expected guest list.
+A responsive, personalized graduation invitation for December 6, 2026, hosted as a static site on GitHub Pages.
 
 ## Personal links
 
-Add a guest name through any of these equivalent query parameters:
+The guest directories are `/family/`, `/rg/`, `/sal/`, `/hcmus/`, and `/nab/`. Each guest has a path such as `/nab/ly-ngoc-han/`. Edit the guest names, versions, and optional photo filenames in `scripts/build.mjs`, then rebuild.
+
+Existing links with a guest name in the query string still work:
 
 ```text
 https://your-domain.example/?guest=An%20Nguyen
@@ -20,16 +22,17 @@ For the built-in bulk link generator, open the invitation with `?admin=1`, enter
 - Visible event copy, address, and map link: `index.html`
 - Route simulation and visual design: `styles.css` and the map section of `index.html`
 
-The route guide is a responsive inline SVG in `index.html`. It follows the supplied street-view references: LHP at 235, the Education Publishing House block at 231, then HCMUS at 227 Nguyễn Văn Cừ. Both routes stay on the west side of the street. Route switching is controlled by `.map-route` in `styles.css` and `selectRoute()` in `app.js`.
+The 3D route guide is in `campus-map.js`. Route selection is in `app.js`.
 
 ## Local preview
 
-Any static file server works. For example:
+Build the guest pages, then serve the generated directory:
 
 ```powershell
-npx serve .
+node scripts/build.mjs
+python -m http.server 4174 --bind 127.0.0.1 --directory dist
 ```
 
 ## GitHub Pages
 
-The included workflow deploys the repository root whenever `main` is updated. In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions** once if it is not already selected.
+The included workflow builds and deploys `dist/` whenever `main` is updated. In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions** once if it is not already selected.

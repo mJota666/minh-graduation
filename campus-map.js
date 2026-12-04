@@ -1,17 +1,25 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js";
 
 const COLORS = {
-  ink: 0x071a2f,
-  water: 0xf6efe0,
-  campus: 0xf0e5d2,
-  middle: 0xd9d0c2,
-  road: 0x303a42,
-  sidewalk: 0xd0c5b0,
-  paving: 0x747876,
-  building: 0xac7448,
-  roof: 0xd9b286,
-  hcmus: "#087c89",
-  nowzone: "#255bcb",
+  ink: 0x17354a,
+  background: 0xc3d1d8,
+  campus: 0xf2ebdd,
+  middle: 0xb9c9d0,
+  road: 0x2f4254,
+  sidewalk: 0xd6dfe1,
+  paving: 0xb7c7ca,
+  lane: 0x9caebb,
+  bridge: 0x7894a6,
+  bridgeRail: 0x38566c,
+  callout: "#f6fbfd",
+  hcmus: "#006a69",
+  nowzone: "#174acf",
+};
+
+const BUILDINGS = {
+  campus: { walls: 0x6598b0, trim: 0x294c64, roof: 0x28617f, glass: 0x1c405b },
+  neighbors: { walls: 0xb98261, trim: 0x70462f, roof: 0x875133, glass: 0x63432f },
+  nowzone: { walls: 0x677fb4, trim: 0x2d3e6f, roof: 0x354881, glass: 0x202d59 },
 };
 
 export function createCampusMap(container) {
@@ -23,16 +31,28 @@ export function createCampusMap(container) {
   container.querySelector(".map-loading")?.setAttribute("hidden", "");
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(COLORS.water);
+  scene.background = new THREE.Color(COLORS.background);
   const camera = new THREE.OrthographicCamera(-15, 15, 20, -20, 0.1, 100);
   camera.up.set(0, 0, -1);
-  scene.add(new THREE.HemisphereLight(0xfff8ec, 0x8c8274, 1.65));
-  const sun = new THREE.DirectionalLight(0xfff7e9, 2);
+  scene.add(new THREE.HemisphereLight(0xf5fbff, 0x788c95, 1.15));
+  const sun = new THREE.DirectionalLight(0xfff8ee, 1.55);
   sun.position.set(-12, 24, 16);
   scene.add(sun);
 
   const root = new THREE.Group();
   scene.add(root);
+
+  const facadePanels = [];
+  const shadowCanvas = document.createElement("canvas");
+  shadowCanvas.width = shadowCanvas.height = 128;
+  const shadowContext = shadowCanvas.getContext("2d");
+  shadowContext.shadowBlur = 18;
+  shadowContext.shadowColor = "#244958";
+  shadowContext.fillStyle = "#244958";
+  shadowContext.fillRect(20, 20, 88, 88);
+  const shadowMaterial = new THREE.MeshBasicMaterial({
+    map: new THREE.CanvasTexture(shadowCanvas), transparent: true, depthWrite: false, opacity: .29,
+  });
 
   function slab(width, depth, x, z, color, height = .12) {
     const mesh = new THREE.Mesh(
@@ -44,17 +64,31 @@ export function createCampusMap(container) {
     return mesh;
   }
 
-  function building(label, x, z, width, depth, height = 1.7) {
-    const shadow = slab(width + .16, depth + .16, x + .06, z + .08, 0x5e5044, .18);
-    shadow.material.transparent = true;
-    shadow.material.opacity = .22;
-    slab(width, depth, x, z, COLORS.building, height);
-    const roof = slab(width + .08, depth + .08, x, z, COLORS.roof, .1);
-    roof.position.y = height + .05;
+  function building(label, x, z, width, depth, height = 1.7, finish = BUILDINGS.campus) {
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(width * 1.46, depth * 1.46), shadowMaterial);
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.set(x + .14, .172, z + .18);
+    root.add(shadow);
+
+    const walls = slab(width, depth, x, z, finish.walls, height - .19);
+    walls.position.y += .19;
+    slab(width, depth, x, z, finish.trim, .19);
+    const roofEdge = slab(width + .04, depth + .04, x, z, finish.trim, .14);
+    roofEdge.position.y = height - .015;
+    const roof = slab(width - .15, depth - .15, x, z, finish.roof, .075);
+    roof.position.y = height + .085;
+    for (let y = .43; y < height - .25; y += .43) {
+      facadePanels.push(
+        [x, y, z + depth / 2, width * .83, .17, .022, finish.glass],
+        [x, y, z - depth / 2, width * .83, .17, .022, finish.glass],
+        [x + width / 2, y, z, .022, .17, depth * .77, finish.glass],
+        [x - width / 2, y, z, .022, .17, depth * .77, finish.glass],
+      );
+    }
     const labelSize = label.length > 7
       ? Math.min(width / 5.1, 1.65)
       : THREE.MathUtils.clamp(Math.min(width, depth) * .43, .54, .96);
-    addLabel(label, x, z, height + .16, { size: labelSize });
+    addLabel(label, x, z, height + .18, { size: labelSize, color: "#ffffff" });
   }
 
   function labelTexture(text, color, background) {
@@ -66,13 +100,15 @@ export function createCampusMap(container) {
     context.clearRect(0, 0, canvas.width, canvas.height);
     if (background) {
       context.fillStyle = background;
-      context.fillRect(20, 18, 728, canvas.height - 36);
+      context.beginPath();
+      context.roundRect(20, 18, 728, canvas.height - 36, 36);
+      context.fill();
     }
     context.fillStyle = color;
     context.textAlign = "center";
     context.textBaseline = "middle";
     lines.forEach((line, index) => {
-      const fontSize = line.length > 18 ? 64 : 94;
+      const fontSize = line.length > 18 ? 82 : 108;
       context.font = `600 ${fontSize}px 'Be Vietnam Pro', sans-serif`;
       context.fillText(line, 384, 82 + index * 160, 700);
     });
@@ -102,7 +138,7 @@ export function createCampusMap(container) {
   slab(3.5, 43, 8.6, -4, COLORS.road, .1);
   slab(.9, 43, 6.35, -4, COLORS.sidewalk, .13);
 
-  for (let z = -24; z <= 17; z += 2.2) slab(.08, 1.15, 8.6, z, 0xeaf7fb, .13);
+  for (let z = -24; z <= 17; z += 2.2) slab(.06, 1.15, 8.6, z, COLORS.lane, .13);
   const roadLabel = new THREE.Mesh(
     new THREE.PlaneGeometry(7, 1.25),
     new THREE.MeshBasicMaterial({ map: labelTexture("NGUYỄN VĂN CỪ", "#ffffff"), transparent: true, depthWrite: false }),
@@ -111,8 +147,8 @@ export function createCampusMap(container) {
   roadLabel.position.set(8.6, .17, 3.8);
   root.add(roadLabel);
 
-  building("Lê Hồng Phong · 235", -1.8, -19.6, 9.2, 3.5, 2.15);
-  building("Nhà xuất bản Giáo dục · 231", -1.8, -15.1, 9.2, 1.7, 1.1);
+  building("Lê Hồng Phong · 235", -1.8, -19.6, 9.2, 3.5, 2.15, BUILDINGS.neighbors);
+  building("Nhà xuất bản Giáo dục · 231", -1.8, -15.1, 9.2, 1.7, 1.1, BUILDINGS.neighbors);
 
   // Trace the supplied plan in image coordinates. Rotate once so NVC is on the right.
   const planScale = .04;
@@ -164,32 +200,33 @@ export function createCampusMap(container) {
   });
 
   const trunkGeometry = new THREE.CylinderGeometry(.075, .11, .48, 8);
-  const trunkMaterial = new THREE.MeshStandardMaterial({ color: 0x79573d, roughness: 1 });
-  const crownGeometry = new THREE.IcosahedronGeometry(.46, 1);
-  const crownMaterial = new THREE.MeshStandardMaterial({ color: 0x528434, roughness: 1 });
+  const trunkMaterial = new THREE.MeshStandardMaterial({ color: 0x806d59, roughness: 1 });
+  const crownGeometry = new THREE.IcosahedronGeometry(.46, 2);
+  const crownMaterials = [0x28724b, 0x39865a, 0x216647].map(color => new THREE.MeshStandardMaterial({ color, roughness: 1 }));
   const meetingX = planX(465);
   const meetingZ = planZ(240);
   for (const imageX of [240, 314]) {
     const z = planZ(imageX);
-    slab(5.6, .78, planX(424), z, 0x839f52, .16);
+    slab(5.6, .78, planX(424), z, 0x81a17c, .16);
     for (let imageY = 365; imageY <= 485; imageY += 20) {
       const x = planX(imageY);
       const trunk = new THREE.Mesh(trunkGeometry, trunkMaterial);
       trunk.position.set(x, .37, z);
-      const crown = new THREE.Mesh(crownGeometry, crownMaterial);
+      const crown = new THREE.Mesh(crownGeometry, crownMaterials[((imageY - 365) / 20) % crownMaterials.length]);
       crown.position.set(x, .78, z);
+      crown.scale.set(1.08, 1, .91);
       root.add(trunk, crown);
     }
   }
   const meetingRing = new THREE.Mesh(
     new THREE.RingGeometry(.56, .71, 32),
-    new THREE.MeshBasicMaterial({ color: 0xf3bc42, side: THREE.DoubleSide }),
+    new THREE.MeshBasicMaterial({ color: 0xe18d0b, side: THREE.DoubleSide }),
   );
   meetingRing.rotation.x = -Math.PI / 2;
   meetingRing.position.set(meetingX, .22, meetingZ);
   root.add(meetingRing);
   addLabel("ĐIỂM HẸN", meetingX - .3, meetingZ + .9, 1.15, {
-    size: .82, background: "#ffe096",
+    size: .88, color: "#382308", background: "#ffbf49",
   });
 
   const flagpole = new THREE.Mesh(
@@ -200,7 +237,7 @@ export function createCampusMap(container) {
   root.add(flagpole);
   const flag = slab(.12, .44, flagpole.position.x, planZ(291), 0xc03e35, .25);
   flag.position.y = .87;
-  addLabel("CỘT CỜ", flagpole.position.x, flagpole.position.z, 1, { size: .57, background: "#f6efe0" });
+  addLabel("CỘT CỜ", flagpole.position.x, flagpole.position.z, 1, { size: .57, background: COLORS.callout });
 
   const mainGateZ = planZ(280);
   const parkingGateZ = planZ(406);
@@ -208,7 +245,7 @@ export function createCampusMap(container) {
     slab(.1, (right - left) * planScale, planX(530), planZ((left + right) / 2), COLORS.ink, .38);
   });
   slab(1, 1.72, 6.35, mainGateZ, COLORS.paving, .16);
-  addLabel("CỔNG CHÍNH", 5.06, mainGateZ, .55, { size: .74, background: "#f6efe0" });
+  addLabel("CỔNG CHÍNH", 5.06, mainGateZ, .55, { size: .74, background: COLORS.callout });
 
   function parkingMarker(label, x, z, labelX = x - 1.25, labelZ = z) {
     const marker = new THREE.Mesh(
@@ -238,7 +275,21 @@ export function createCampusMap(container) {
   const mallParkingX = 13.9;
   slab(1.6, 10.6, mallSide, -19.15, COLORS.sidewalk, .13);
   slab(.9, schoolTurnZ - stairsFootZ + .8, 5.45, (schoolTurnZ + stairsFootZ) / 2 - .1, COLORS.sidewalk, .13);
-  building("NOWZONE", 14.3, -19.25, 4.7, 5.6, 2.7);
+  building("NOWZONE", 14.3, -19.25, 4.7, 5.6, 2.7, BUILDINGS.nowzone);
+  const windows = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(1, 1, 1),
+    new THREE.MeshStandardMaterial({ roughness: .58 }),
+    facadePanels.length,
+  );
+  const panel = new THREE.Object3D();
+  facadePanels.forEach(([x, y, z, width, height, depth, color], index) => {
+    panel.position.set(x, y, z);
+    panel.scale.set(width, height, depth);
+    panel.updateMatrix();
+    windows.setMatrixAt(index, panel.matrix);
+    windows.setColorAt(index, new THREE.Color(color));
+  });
+  root.add(windows);
   slab(4.3, 1.45, 13.15, parkingZ, COLORS.sidewalk, .16);
   const ramp = slab(2.6, 1.35, mallParkingX, parkingZ, 0x536b78, .12);
   ramp.position.y = .41;
@@ -249,22 +300,22 @@ export function createCampusMap(container) {
 
   const bridgeCenterX = (schoolSide + mallSide) / 2;
   const bridgeSpan = mallSide - schoolSide + bridgeWidth;
-  const bridgeDeck = slab(bridgeSpan, bridgeWidth, bridgeCenterX, bridgeZ, 0x899aa8, .24);
+  const bridgeDeck = slab(bridgeSpan, bridgeWidth, bridgeCenterX, bridgeZ, COLORS.bridge, .24);
   bridgeDeck.position.y = bridgeRise;
   for (const edge of [-1, 1]) {
     const railSpan = edge < 0 ? bridgeSpan - 2 * bridgeWidth : bridgeSpan;
-    const rail = slab(railSpan, .09, bridgeCenterX, bridgeZ + edge * (bridgeWidth / 2 - .07), 0x607584, .38);
+    const rail = slab(railSpan, .09, bridgeCenterX, bridgeZ + edge * (bridgeWidth / 2 - .07), COLORS.bridgeRail, .38);
     rail.position.y = bridgeRise + .28;
   }
   for (const x of [schoolSide, mallSide]) {
-    slab(.22, .3, x, bridgeZ, 0x607584, bridgeRise);
+    slab(.22, .3, x, bridgeZ, COLORS.bridgeRail, bridgeRise);
     const tread = (stairsTopZ - stairsFootZ) / 9;
     for (let step = 0; step < 9; step++) {
       const z = stairsFootZ + (step + .5) * tread;
-      slab(bridgeWidth, tread, x, z, step % 2 ? 0x97a7b3 : 0xa9b6bf, .13 + (step + .5) * bridgeRise / 9);
+      slab(bridgeWidth, tread, x, z, 0xb8c7cf, .13 + (step + .5) * bridgeRise / 9);
     }
   }
-  addLabel("CẦU ĐI BỘ", bridgeCenterX, bridgeZ - 1.05, bridgeRise + .2, { size: .83, background: "#f6efe0" });
+  addLabel("CẦU ĐI BỘ", bridgeCenterX, bridgeZ - 1.05, bridgeRise + .2, { size: .83, background: COLORS.callout });
 
   function routeLine(points, color, dashed = false) {
     const xs = points.map(([x]) => x);
@@ -434,7 +485,7 @@ export function createCampusMap(container) {
     camera.right = halfHeight * aspect;
     camera.top = halfHeight;
     camera.bottom = -halfHeight;
-    camera.position.set(centerX, 38, centerZ + 7);
+    camera.position.set(centerX, 38, centerZ + 13);
     camera.lookAt(centerX, 0, centerZ);
     camera.updateProjectionMatrix();
   }

@@ -66,14 +66,15 @@ renderEventCalendar();
 setInterval(renderEventCalendar, 60000);
 
 const params = new URLSearchParams(window.location.search);
-const version = params.get("v")?.replace(/^v/, "");
+const { inviteVersion, inviteGuest } = document.documentElement.dataset;
+const version = inviteVersion || params.get("v")?.replace(/^v/, "");
 const meetingHour = { "1": "12:00", "2": "11:00", "3": "11:00", __proto__: null }[version];
 const graduateName = version === "3" ? "Minh.Nguyen15" : CONFIG.graduateName;
 if (version === "3") {
   document.querySelectorAll("[data-graduate]").forEach((node) => { node.textContent = graduateName; });
   document.querySelector(".cover-name").classList.add("cover-name-alias");
   document.querySelector(".hero").setAttribute("aria-label", `Thiệp mời tốt nghiệp của ${graduateName}`);
-  document.querySelector(".closing-photo img").alt = `${graduateName} tại HCMUS`;
+  document.querySelector(".closing-photo img")?.setAttribute("alt", `${graduateName} tại HCMUS`);
 }
 if (meetingHour) {
   document.querySelectorAll("[data-default-meeting]").forEach((node) => { node.hidden = true; });
@@ -82,7 +83,7 @@ if (meetingHour) {
   meeting.hidden = false;
 }
 
-const rawGuest = params.get("guest") || params.get("name") || params.get("to");
+const rawGuest = inviteGuest || params.get("guest") || params.get("name") || params.get("to");
 const guest = rawGuest?.trim().slice(0, 80) || CONFIG.fallbackGuest;
 
 document.querySelectorAll("[data-guest]").forEach((node) => { node.textContent = guest; });
@@ -118,7 +119,7 @@ let campusMapPromise;
 function showCampusMap(route) {
   const container = document.querySelector("#campus-map");
   if (!campusMapPromise) {
-    campusMapPromise = import("./campus-map.js?v=20261203.2")
+    campusMapPromise = import("./campus-map.js?v=20261203.6")
       .then(({ createCampusMap }) => {
         campusMap = createCampusMap(container);
         return campusMap;
@@ -178,7 +179,10 @@ const output = document.querySelector("#generated-links");
 function generateLinks() {
   const names = document.querySelector("#guest-list").value.split(/\r?\n/).map((name) => name.trim()).filter(Boolean).slice(0, 100);
   output.replaceChildren(...names.map((name) => {
-    const url = new URL(window.location.href); url.search = ""; url.searchParams.set("guest", name);
+    const url = new URL(document.baseURI);
+    url.search = "";
+    url.hash = "";
+    url.searchParams.set("guest", name);
     if (meetingHour) url.searchParams.set("v", version);
     const row = document.createElement("a"); row.href = url; row.textContent = `${name}: ${url}`; return row;
   }));
