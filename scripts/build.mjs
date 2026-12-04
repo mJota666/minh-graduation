@@ -15,6 +15,7 @@ const groups = {
       ["Lý Ngọc Hân", "HanLy.jpg"],
       ["Duy Huỳnh", "DuyHuynh.jpg"],
       ["Vy Tran", "VyTran.jpg"],
+      ["anh Quân Lê", "QuanLe.jpg"],
       ["Khang Pham", "KhangPham.jpg"],
       ["Charlie em", "Charlie.jpg"],
       ["Nancy", "Nancy.jpg"],
