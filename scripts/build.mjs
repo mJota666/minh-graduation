@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -69,13 +70,15 @@ for (const [group, { version, guests }] of Object.entries(groups)) {
     }
     if (photo) {
       const src = "assets/" + group + "/" + photo;
-      copy(src);
+      const image = readFileSync(new URL(src, root));
+      const revision = createHash("sha256").update(image).digest("hex").slice(0, 12);
+      write(src, image);
       page = page
         .replace('class="closing reveal"', 'class="closing closing-with-guest-photo reveal"')
         .replace(/<!-- portrait:start -->[\s\S]*?<!-- portrait:end -->/, [
           '<figure class="closing-guest-photo">',
           '            <figcaption>P.S.</figcaption>',
-          '            <img src="' + src + '" alt="Ảnh đính kèm thiệp mời dành cho ' + safeName + '" loading="lazy" decoding="async" />',
+          '            <img src="' + src + '?v=' + revision + '" alt="Ảnh đính kèm thiệp mời dành cho ' + safeName + '" loading="lazy" decoding="async" />',
           '          </figure>',
         ].join("\n"));
     }
