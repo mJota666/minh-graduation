@@ -21,7 +21,8 @@ const groups = {
       ["Nancy", "Nancy.jpg"],
       ["em Hân", "HanHan.jpg"],
       ["em Tri", "TriBui.jpg"],
-      "anh Quân Lê", "em Brian", "em Wren", "em Kudo", "em Marco", "em Khoa", "Minh Anh",
+      ["em Wren", "Wren.jpg"],
+      "anh Quân Lê", "em Brian", "em Kudo", "em Marco", "em Khoa", "Minh Anh",
     ],
   },
 };
