@@ -64,6 +64,9 @@ h2 { margin: 0; font-size: clamp(3rem, 6vw, 6.5rem); line-height: .95; letter-sp
 .card-countdown strong { font-family: "Lora", serif; font-size: 1.15rem; line-height: 1; }
 .card-countdown span { color: rgba(255,255,255,.6); font-size: .55rem; letter-spacing: .06em; text-transform: uppercase; }
 .scroll-hint { margin: .45rem 0 0; color: rgba(7,26,47,.48); font-size: .62rem; }
+.invite-contact { position: relative; display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .25rem .65rem; min-height: 44px; margin-top: 1rem; padding: .55rem 1rem; border: 1px solid #adcbdc; border-radius: 999px; background: var(--paper); color: var(--ink); font-size: .8rem; text-align: center; text-decoration: none; }
+.invite-contact strong { color: #006ca5; font-variant-numeric: tabular-nums; }
+.invite-contact:hover, .invite-contact:focus-visible { border-color: #006ca5; }
 .event-calendar { width: 100%; }
 .calendar-today-note { display: block; margin-bottom: .45rem; text-align: right; color: var(--orange); font-family: "Caveat", cursive; font-size: .85rem; }
 .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: .12rem; }
