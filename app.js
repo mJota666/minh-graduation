@@ -144,8 +144,9 @@ function selectRoute(route) {
     tab.setAttribute("aria-selected", String(selected));
   });
   document.querySelector("#ride-destination").hidden = !rideMode;
+  document.querySelector("#hcmus-directions").hidden = route !== "hcmus";
   document.querySelector("#nowzone-directions").hidden = route !== "nowzone";
-  document.querySelector("#campus-map").setAttribute("aria-describedby", route === "nowzone" ? "nowzone-directions map-description" : "map-description");
+  document.querySelector("#campus-map").setAttribute("aria-describedby", rideMode ? "map-description" : `${route}-directions map-description`);
   const mapLink = document.querySelector(".map-link");
   mapLink.href = route === "nowzone" ? "https://www.google.com/maps/search/?api=1&query=Nowzone+Fashion+Mall+Nguyen+Van+Cu" : document.querySelector(".inside-venue").href;
   document.querySelector(".map-shell").hidden = rideMode;
