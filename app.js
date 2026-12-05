@@ -2,6 +2,7 @@ const CONFIG = {
   graduateName: "Quang Minh",
   ceremonyAt: "2026-12-06T07:30:00+07:00",
   fallbackGuest: "bạn",
+  nabLateGuests: ["em kudo", "em brian", "em wren", "em marco", "em khoa", "em hân", "minh anh"],
 };
 
 function calendarDays(year, month) {
@@ -68,7 +69,10 @@ setInterval(renderEventCalendar, 60000);
 const params = new URLSearchParams(window.location.search);
 const { inviteVersion, inviteGuest } = document.documentElement.dataset;
 const version = inviteVersion || params.get("v")?.replace(/^v/, "");
-const meetingHour = { "1": "12:00", "2": "11:00", "3": "11:00", __proto__: null }[version];
+const rawGuest = inviteGuest || params.get("guest") || params.get("name") || params.get("to");
+const guest = rawGuest?.trim().slice(0, 80) || CONFIG.fallbackGuest;
+const hasLateMeeting = version === "3" && CONFIG.nabLateGuests.includes(guest.normalize("NFC").toLowerCase());
+const meetingHour = hasLateMeeting ? "11:30" : { "1": "12:00", "2": "11:00", "3": "11:00", __proto__: null }[version];
 const graduateName = version === "3" ? "Minh.Nguyen15" : CONFIG.graduateName;
 if (version === "3") {
   document.querySelectorAll("[data-graduate]").forEach((node) => { node.textContent = graduateName; });
@@ -82,9 +86,6 @@ if (meetingHour) {
   meeting.textContent = meetingHour;
   meeting.hidden = false;
 }
-
-const rawGuest = inviteGuest || params.get("guest") || params.get("name") || params.get("to");
-const guest = rawGuest?.trim().slice(0, 80) || CONFIG.fallbackGuest;
 
 document.querySelectorAll("[data-guest]").forEach((node) => { node.textContent = guest; });
 document.title = rawGuest ? `${guest}, ${graduateName} mời bạn đến lễ tốt nghiệp!` : `Thiệp mời tốt nghiệp của ${graduateName}`;
